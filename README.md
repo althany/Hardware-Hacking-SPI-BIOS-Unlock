@@ -86,12 +86,12 @@ Med en verifierad 16 MB-dump öppnades filen i **UEFITool** för att kartlägga 
 
 1. Öppna `bios_dump_1.bin` i **UEFITool** och navigera till **BIOS region → NVRAM** där UEFI-variablerna lagras.
 2. Lokalisera den lagrade autentiseringsvariabeln för administratörslösenordet i NVRAM-arean och notera dess exakta offset i binärfilen.
-3. Öppna en arbetskopia (`bios_patched.bin`) i **ImHex** och hoppa till offset **`0xA62BF0`**.
-4. I UEFI NVRAM-variabelns header styr statusbyten om variabeln är aktiv eller raderad. Genom att ändra statusbyten från **`3F`** (aktiv variabel) till **`3C`** (markerad som ogiltig/raderad) ignorerar UEFI-firmwaren lösenordsposten vid uppstart utan att struktur eller checksumma i övriga regioner rubbas:
+3. Öppna en arbetskopia (`bios_patched.bin`) i **ImHex** och hoppa till offset `0xA62BF0`.
+4. I UEFI NVRAM-variabelns header (`AA 55`) styr den tredje byten (statusbyten på `0xA62BF2`) om variabeln är aktiv eller raderad. Genom att ändra statusbyten från `3F` (aktiv variabel) till `3C` (markerad som ogiltig/raderad) ignorerar UEFI-firmwaren lösenordsposten vid uppstart utan att struktur eller checksumma i övriga regioner rubbas:
 
 ```text
-Offset      Före (Original)   Efter (Patchad)   Betydelse
-0xA62BF0    3F                3C                NVRAM-variabelns statusbyte ändrad från aktiv till ogiltig
+Offset     Före (Original)   Efter (Patchad)   Betydelse
+0xA62BF0   AA 55 3F          AA 55 3C          NVRAM-variabelns statusbyte (0xA62BF2) ändrad från aktiv till ogiltig/raderad
 ```
 
 ![Hex-patchning i ImHex vid offset 0xA62BF0](bilder/03-imhex-nvram-patch.png)
